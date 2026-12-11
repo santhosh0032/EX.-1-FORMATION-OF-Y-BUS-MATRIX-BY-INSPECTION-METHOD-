@@ -47,33 +47,61 @@ Y
 # PROGRAM: 
 Formation of Y-bus using Inspection method: 
 ```
+clc;
 clear;
-clc; 
-n=input('no of buses');
-ele=input('no of elements'); 
-for i=1:ele 
-s=input('starting bus'); 
-e=input('ending bus'); 
-y(s,e)= input('element value'); 
-c=input(' checking 1 for imp 2 for admittance'); 
-if c==1 
-y(s,e)=1/y(s,e); 
-end 
-y(e,s)=y(s,e); 
-ybus=zeros(n,n); 
-end 
-for i=1:n 
-for j=1:n 
-if i==j 
-for k=1:n 
-ybus(i,j)=ybus(i,j)+y(i,k); 
-end 
-else 
-ybus(i,j)=-y(i,j); 
-end 
-end 
-end 
-ybus
+
+% --- Y-BUS FORMATION USING INSPECTION METHOD
+n = input('Enter number of buses: ');
+m = input('Enter number of transmission lines:');
+
+% Initialize
+y = zeros(n,n); % Admittance between buses
+b = zeros(n,n); % Line charging admittance
+for k = 1:m
+fprintf("n --- Line %d --- \n", k);
+i = input('From bus:');
+j = input('To bus:');
+z = input('Enter line impedance (Z):');
+yline = 1/z; % Convert impedance to admittance
+bsh = input('Enter total line charging admittance:');
+
+% Mutual admittance
+y(i,j) = yline;
+y(j,i) =yline;
+% Line charging admittance
+b(i,j) = bsh;
+b(j,i) = bsh;
+end
+
+% Initialize Ybus
+Ybus = zeros(n,n);
+% Form Ybus using Inspection Method
+for i = 1:n
+for j=1:n
+if i == j
+
+% Diagonal elements
+for k = 1:n
+Ybus(i,i)=Ybus(i,i)+y(i,k)+b(i,k)/2;
+end
+else
+    
+% Off-diagonal elements
+if y(i,j) ~= 0
+Ybus(i,j) =- y(i,j);
+end
+end
+end
+end
+
+% Display Ybus
+disp('------------------------------------------------'); 
+disp('Y-Bus Matrix (in per unit):');
+disp(Ybus);
+disp('------------------------------------------------');
 ```
 # OUTPUT:
+<img width="826" height="798" alt="image" src="https://github.com/user-attachments/assets/3ab6082f-1d8f-435e-9c53-f4fde247ee98" />
+
 # RESULT:
+Thus,To develop a program to obtain bus admittance matrix for the given power system network by inspection method is done in matlab successfully and the output is obtained.
